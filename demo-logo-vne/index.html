@@ -263,9 +263,22 @@
         // The tagline starts at x=542 in the 1920 px screenshot.
         const left = parseFloat(background.style.left);
         const width = parseFloat(background.style.width);
-        const fadeStart = (510 / 19.2 - left) / width * 100;
-        const fadeEnd = (534 / 19.2 - left) / width * 100;
-        background.style.maskImage = 'linear-gradient(90deg, #000 ' + fadeStart + '%, transparent ' + fadeEnd + '%)';
+        const logo = frame.querySelector('.brand-logo');
+        const center = parseFloat(logo.style.left) + parseFloat(logo.style.width) / 2;
+        const fadeStart = 510 / 19.2;
+        const fadeEnd = 534 / 19.2;
+        const stops = [2 * center - fadeEnd, 2 * center - fadeStart, fadeStart, fadeEnd]
+          .map(position => (position - left) / width * 100 + '%');
+        const centerInArtwork = (center - left) / width * 100;
+        const wing = Math.min(centerInArtwork, 100 - centerInArtwork);
+        const upper = [centerInArtwork - wing, centerInArtwork - wing * .78,
+          centerInArtwork + wing * .78, centerInArtwork + wing].map(position => position + '%');
+        background.style.maskImage = [
+          'linear-gradient(90deg, transparent ' + stops[0] + ', #000 ' + stops[1] + ' ' + stops[2] + ', transparent ' + stops[3] + ')',
+          'linear-gradient(90deg, transparent ' + upper[0] + ', #000 ' + upper[1] + ' ' + upper[2] + ', transparent ' + upper[3] + ')',
+          'linear-gradient(#000 22%, transparent 46%)',
+        ].join(', ');
+        background.style.maskComposite = 'add, intersect';
       }
       const art = isTet ? tet[spec.layout] : (!showInternational && mobileDo[id]) || spec;
       background.src = !isTet && reducedMotion.matches ? art.png : art.svg;
