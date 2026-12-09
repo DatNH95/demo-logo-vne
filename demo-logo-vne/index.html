@@ -96,7 +96,6 @@
     <div role="group" aria-label="Phiên bản xem thử">
       <button type="button" data-section="pc" aria-pressed="false">PC</button>
       <button type="button" data-section="mobile" aria-pressed="false">Mobile</button>
-      <button type="button" data-section="app" aria-pressed="false">App</button>
       <button type="button" data-section="sources" aria-pressed="false">Tải xuống SVG</button>
     </div>
   </div>
@@ -277,7 +276,7 @@
       images = Array.from(frame.querySelectorAll('img'));
     } else {
       images = Array.from(sources.querySelectorAll('[data-source]')).flatMap(card => {
-        card.hidden = card.dataset.season !== season.value;
+        card.hidden = card.dataset.season !== season.value || ['app-01', 'tet-app-01'].includes(card.dataset.source);
         if (card.hidden) return [];
         const tetDevice = { 'tet-01': 'pc', 'tet-mobile-01': 'mobile', 'tet-app-01': 'app' };
         const variant = isTet ? tet[tetDevice[card.dataset.source]] : mobileDo[card.dataset.source] || variants[card.dataset.source];
@@ -324,7 +323,8 @@
   const params = new URLSearchParams(location.search);
   if (params.get('season') === 'tet-am-2027') season.value = 'tet-am-2027';
   const requested = params.get('view');
-  selectPreview(Object.hasOwn(variants, requested) || requested === 'sources' ? requested : 'mobile-01');
+  const isWebPreview = Object.hasOwn(variants, requested) && variants[requested].layout !== 'app';
+  selectPreview(isWebPreview || requested === 'sources' ? requested : 'mobile-01');
   const siteButtons = document.querySelectorAll('[data-site]');
   const ngoisaoPanel = document.getElementById('ngoisao');
   const ngoisaoControls = document.querySelector('.ngoisao-controls');
