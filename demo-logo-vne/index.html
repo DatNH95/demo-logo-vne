@@ -23,11 +23,7 @@
   .options-menu[hidden] { display: none; }
   .options-menu button { padding: 4px 12px; font-size: 14px; }
   .options-menu button[aria-pressed="true"] { background: #f9eaf0; border-color: #cf9aae; color: #861b43; }
-  .edition-menu[hidden] { display: none; }
-  .edition-menu { margin-left: auto; }
-  .edition-menu button { font-size: 13px; }
   .zoom-menu { align-items: center; }
-  .ngoisao-controls .zoom-menu { margin-inline-start: auto; }
   .zoom-menu button { min-width: 36px; }
   .zoom-menu button:disabled { opacity: .45; cursor: default; }
   .zoom-reset { min-width: 70px !important; font-variant-numeric: tabular-nums; }
@@ -48,9 +44,9 @@
   .homepage { width: 100%; height: auto; display: block; }
   .motion-background, .brand-logo, .sidebar-ad, .account-icon { display: block; position: absolute; }
   .logo-knockout { position: absolute; background: #fff; pointer-events: none; }
-  #mobile .motion-background { mask-image: linear-gradient(90deg, transparent 10%, #000 14%, #000 90%, transparent 100%); }
-  #mobile[data-tet] .motion-background { mask-image: linear-gradient(90deg, transparent 9.8%, #000 13%, #000 87%, transparent 91%); }
-  #mobile-do .motion-background { mask-image: linear-gradient(90deg, transparent 14%, #000 25%, #000 88%, transparent 100%); }
+undefined  #mobile .motion-background { mask-image: linear-gradient(90deg, transparent 10%, #000 14%, #000 90%, transparent 100%), linear-gradient(#000 86%, transparent 94%); mask-composite: intersect; }
+  #mobile[data-tet] .motion-background { mask-image: linear-gradient(90deg, transparent 9.8%, #000 13%, #000 87%, transparent 91%), linear-gradient(#000 92%, transparent 100%); mask-composite: intersect; }
+  #mobile-do .motion-background { mask-image: linear-gradient(90deg, transparent 14%, #000 25%, #000 88%, transparent 100%), linear-gradient(#000 85%, transparent 94%); mask-composite: intersect; }
   .account-icon { color: #757575; }
   #sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; max-width: 980px; margin: 0 auto; }
   #sources[hidden] { display: none; }
@@ -71,6 +67,7 @@
   <div class="site-switch" role="group" aria-label="Trang báo">
     <button type="button" data-site="vnexpress" aria-pressed="true">VnExpress</button>
     <button type="button" data-site="ngoisao" aria-pressed="false">Ngôi Sao</button>
+    <button type="button" data-site="e-vnexpress" aria-pressed="false">E.VnExpress</button>
   </div>
   <div class="ngoisao-controls" role="group" aria-label="Noel Ngôi Sao" hidden>
     <span class="season">Noel 2026</span>
@@ -102,10 +99,6 @@
   <div class="options-menu" role="group" aria-label="Phương án thiết kế" hidden>
     <button type="button" data-option="01" aria-pressed="false">Options 1</button>
 <button type="button" data-option="02" aria-pressed="false">Options 2</button>
-    <div class="edition-menu" role="group" aria-label="Ấn bản" hidden>
-      <button type="button" data-edition="ov" aria-pressed="false">OV</button>
-      <button type="button" data-edition="do" aria-pressed="true">DO</button>
-    </div>
     <div class="zoom-menu" role="group" aria-label="Thu phóng khung demo">
       <button type="button" data-zoom="-25" aria-label="Thu nhỏ">−</button>
       <button type="button" class="zoom-reset" data-zoom="reset" title="Đặt lại mức thu phóng" aria-label="Đặt lại mức thu phóng · 100%">100%</button>
@@ -210,8 +203,6 @@
   const sections = document.querySelectorAll('[data-section]');
   const optionsMenu = document.querySelector('header > .options-menu');
   const optionButtons = optionsMenu.querySelectorAll('[data-option]');
-  const editionMenu = document.querySelector('.edition-menu');
-  const editionButtons = editionMenu.querySelectorAll('[data-edition]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const status = document.getElementById('status');
   const sources = document.getElementById('sources');
@@ -222,7 +213,7 @@
   const zoomReset = document.querySelector('[data-zoom="reset"]');
   let active;
   let selectedOption = '01';
-  let edition = new URLSearchParams(location.search).get('edition') === 'ov' ? 'ov' : 'do';
+  let activeSite = 'vnexpress';
   let renderSequence = 0;
   let visibleFrame;
   let zoom = 100;
@@ -251,16 +242,13 @@
       button.setAttribute('aria-pressed', button.dataset.section === section);
     }
     optionsMenu.hidden = section === 'sources';
-    const offersEdition = !!spec && section !== 'app';
-    editionMenu.hidden = !offersEdition;
-    for (const button of editionButtons) button.setAttribute('aria-pressed', button.dataset.edition === edition);
     for (const button of optionButtons) {
       button.hidden = isTet ? button.dataset.option !== '01' : !Object.hasOwn(variants, section + '-' + button.dataset.option);
       button.setAttribute('aria-pressed', button.dataset.option === (isTet || section === 'app' ? '01' : selectedOption));
     }
     status.textContent = '';
     sources.hidden = id !== 'sources';
-    const showInternational = offersEdition && edition === 'ov';
+    const showInternational = !!spec && activeSite === 'e-vnexpress';
     const frame = spec ? document.getElementById(spec.layout + (showInternational ? '-do' : '')) : null;
     visibleFrame = frame;
     viewport.hidden = !frame;
@@ -306,10 +294,6 @@
     const layout = variants[active]?.layout;
     if (layout && season.value !== 'tet-am-2027') selectPreview(layout + '-' + button.dataset.option);
   });
-  for (const button of editionButtons) button.addEventListener('click', () => {
-    edition = button.dataset.edition;
-    selectPreview(active);
-  });
   document.querySelectorAll('[data-zoom]').forEach(button => button.addEventListener('click', () => {
     zoom = button.dataset.zoom === 'reset' ? 100 : Math.min(200, Math.max(50, zoom + Number(button.dataset.zoom)));
     applyZoom();
@@ -324,7 +308,7 @@
   if (params.get('season') === 'tet-am-2027') season.value = 'tet-am-2027';
   const requested = params.get('view');
   const isWebPreview = Object.hasOwn(variants, requested) && variants[requested].layout !== 'app';
-  selectPreview(isWebPreview || requested === 'sources' ? requested : 'mobile-01');
+  active = isWebPreview || requested === 'sources' ? requested : 'mobile-01';
   const siteButtons = document.querySelectorAll('[data-site]');
   const ngoisaoPanel = document.getElementById('ngoisao');
   const ngoisaoControls = document.querySelector('.ngoisao-controls');
@@ -381,6 +365,7 @@
     applyNgoisaoZoom();
   }
   function selectSite(site) {
+    activeSite = site;
     const isNgoisao = site === 'ngoisao';
     for (const button of siteButtons) button.setAttribute('aria-pressed', button.dataset.site === site);
     ngoisaoPanel.hidden = ngoisaoControls.hidden = !isNgoisao;
@@ -400,5 +385,7 @@
     ngoisaoOption = button.dataset.ngoisaoOption;
     selectNgoisaoDevice(ngoisaoDevice);
   });
-  if (params.get('site') === 'ngoisao') selectSite('ngoisao');
+  const requestedSite = params.get('site');
+  const initialSite = [...siteButtons].find(button => button.dataset.site === requestedSite)?.dataset.site;
+  selectSite(initialSite ?? (params.get('edition') === 'ov' ? 'e-vnexpress' : 'vnexpress'));
 </script>
