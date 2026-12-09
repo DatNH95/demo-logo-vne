@@ -261,12 +261,19 @@
       background.style.cssText = isTet ? tet.layouts[frame.id] : showInternational ? internationalBoxes[frame.id][id.slice(-2)] : spec.box;
       if (frame.id === 'pc-do') {
         // The tagline starts at x=542 in the 1920 px screenshot.
-        const left = parseFloat(background.style.left);
-        const width = parseFloat(background.style.width);
         const logo = frame.querySelector('.brand-logo');
         const center = parseFloat(logo.style.left) + parseFloat(logo.style.width) / 2;
-        const fadeStart = 510 / 19.2;
-        const fadeEnd = 534 / 19.2;
+        if (!isTet) {
+          const fit = 535 / 570;
+          const fittedWidth = parseFloat(background.style.width) * fit;
+          background.style.left = center - fittedWidth / 2 + '%';
+          background.style.width = fittedWidth + '%';
+          background.style.height = parseFloat(background.style.height) * fit + '%';
+        }
+        const left = parseFloat(background.style.left);
+        const width = parseFloat(background.style.width);
+        const fadeStart = (isTet ? 510 : 535) / 19.2;
+        const fadeEnd = (isTet ? 534 : 539) / 19.2;
         const stops = [2 * center - fadeEnd, 2 * center - fadeStart, fadeStart, fadeEnd]
           .map(position => (position - left) / width * 100 + '%');
         const centerInArtwork = (center - left) / width * 100;
