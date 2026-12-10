@@ -239,7 +239,7 @@
   const zoomIn = document.querySelector('[data-zoom="25"]');
   const zoomReset = document.querySelector('[data-zoom="reset"]');
   let active;
-  let selectedOption = '01';
+  let selectedOption = '04';
   let activeSite = 'vnexpress';
   let renderSequence = 0;
   let visibleFrame;
@@ -374,7 +374,7 @@
   if (params.get('season') === 'tet-am-2027') season.value = 'tet-am-2027';
   const requested = params.get('view');
   const isWebPreview = Object.hasOwn(variants, requested) && variants[requested].layout !== 'app';
-  active = isWebPreview || requested === 'sources' ? requested : 'mobile-01';
+  active = isWebPreview || requested === 'sources' ? requested : (season.value === 'tet-am-2027' ? 'mobile-01' : 'mobile-04');
   const siteButtons = document.querySelectorAll('[data-site]');
   const ngoisaoPanel = document.getElementById('ngoisao');
   const ngoisaoControls = document.querySelector('.ngoisao-controls');
