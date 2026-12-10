@@ -385,7 +385,7 @@
   let ngoisaoZoom = 100;
   let ngoisaoDevice = requested?.startsWith('pc') ? 'pc' : 'mobile';
   const requestedNgoisaoOption = requested?.slice(-2);
-  let ngoisaoOption = Object.hasOwn(ngoisaoLogos[ngoisaoDevice], requestedNgoisaoOption) ? requestedNgoisaoOption : '03';
+  let ngoisaoOption = Object.hasOwn(ngoisaoLogos[ngoisaoDevice], requestedNgoisaoOption) ? requestedNgoisaoOption : '04';
   function applyNgoisaoZoom() {
     const frame = ngoisaoPanel.querySelector('[data-device]:not([hidden])');
     if (!frame || ngoisaoPanel.hidden) return;
