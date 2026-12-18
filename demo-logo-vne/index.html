@@ -97,7 +97,7 @@
   <div class="filter-row">
     <select class="season" aria-label="Dịp thiết kế">
       <option value="noel-2026">Noel 2026</option>
-      <option value="tet-am-2027">Tết âm 2027</option>
+      <option value="tet-am-2027" selected>Tết âm 2027</option>
     </select>
     <div role="group" aria-label="Phiên bản xem thử">
       <button type="button" data-section="pc" aria-pressed="false">PC</button>
@@ -411,7 +411,7 @@
   });
   season.addEventListener('change', () => selectPreview(active));
   const params = new URLSearchParams(location.search);
-  if (params.get('season') === 'tet-am-2027') season.value = 'tet-am-2027';
+  if (params.get('season') === 'noel-2026') season.value = 'noel-2026';
   const requested = params.get('view');
   const isWebPreview = Object.hasOwn(variants, requested);
   active = isWebPreview || requested === 'sources' ? requested : (season.value === 'tet-am-2027' ? 'mobile-01' : 'mobile-04');
